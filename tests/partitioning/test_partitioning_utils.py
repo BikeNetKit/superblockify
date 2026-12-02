@@ -240,3 +240,24 @@ def test_reduce_graph(test_city_all_copy, max_nodes):
             assert "reduced_circuity_avg" in reduced.graph
             assert "reduced_n" in reduced.graph
             assert "reduced_m" in reduced.graph
+
+
+def test_reduce_graph_without_population(test_city_small_copy):
+    """Test reducing a graph that has no population attributes.
+
+    Graphs loaded with `add_population=False` must still be reducible, see
+    https://github.com/BikeNetKit/superblockify/issues/145.
+    """
+    _, graph = test_city_small_copy
+    del graph.graph["edge_population"]
+    reduced = reduce_graph(graph, 100)
+    assert reduced.number_of_nodes() <= 1000
+    # Population-dependent stats are skipped ...
+    assert "reduced_population" not in reduced.graph
+    assert "reduced_area" not in reduced.graph
+    assert "reduced_population_density" not in reduced.graph
+    # ... but the population-independent ones are still added
+    assert "reduced_n" in reduced.graph
+    assert "reduced_m" in reduced.graph
+    assert "reduced_street_orientation_order" in reduced.graph
+    assert "reduced_circuity_avg" in reduced.graph

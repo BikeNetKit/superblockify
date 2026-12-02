@@ -68,7 +68,10 @@ def test_preprocess_graph():
 
 @pytest.mark.parametrize("only_cache", [True, False])
 @pytest.mark.parametrize("max_nodes", [None, 100])
-def test_load_graph_from_place(tmp_path, monkeypatch, only_cache, max_nodes):
+@pytest.mark.parametrize("add_population", [True, False])
+def test_load_graph_from_place(
+    tmp_path, monkeypatch, only_cache, max_nodes, add_population
+):
     """Test that the load_graph_from_place function works without network access."""
     graph = _load_adliswil_graph()
     boundary = _boundary_wgs84(graph)
@@ -87,7 +90,7 @@ def test_load_graph_from_place(tmp_path, monkeypatch, only_cache, max_nodes):
     result = load_graph_from_place(
         save_as,
         "Adliswil, Bezirk Horgen, Zürich, Switzerland",
-        add_population=True,
+        add_population=add_population,
         network_type="drive",
         only_cache=only_cache,
         max_nodes=max_nodes,

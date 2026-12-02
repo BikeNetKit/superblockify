@@ -626,6 +626,12 @@ def reduce_graph(graph, max_nodes):
     Done by taking the ego graph with not more than `max_nodes` nodes, starting from
     a representative central node. As in
     :func:`superblockify.partitioning.representative.set_representative_nodes`.
+
+    Notes
+    -----
+    The reduced population and area are only calculated if the graph has
+    population attributes, see :func:`superblockify.population.add_edge_population`.
+    Otherwise the graph is reduced without them.
     """
     if max_nodes is None or graph.number_of_nodes() <= max_nodes:
         logger.debug(
@@ -641,25 +647,29 @@ def reduce_graph(graph, max_nodes):
     included = dict(_bfs_egograph(graph, rep_node_id, max_nodes))
     reduced = graph.subgraph(included).copy()
     # Update basic graph stats
-    (
-        reduced.graph["reduced_population"],
-        reduced.graph["reduced_area"],
-    ) = get_population_area(reduced)
-    try:
-        reduced.graph["reduced_population_density"] = (
-            reduced.graph["reduced_population"] / reduced.graph["reduced_area"]
-        )
-    except ZeroDivisionError:
-        reduced.graph["reduced_population_density"] = 0
+    if reduced.graph.get("edge_population", False):
+        (
+            reduced.graph["reduced_population"],
+            reduced.graph["reduced_area"],
+        ) = get_population_area(reduced)
+        try:
+            reduced.graph["reduced_population_density"] = (
+                reduced.graph["reduced_population"] / reduced.graph["reduced_area"]
+            )
+        except ZeroDivisionError:
+            reduced.graph["reduced_population_density"] = 0
+        reduced_area = reduced.graph["reduced_area"]
+    else:
+        # No population attributes, e.g. loaded with `add_population=False`.
+        # Only the population-independent stats are added below.
+        reduced_area = None
 
     # Add basic_stats to the graph - prepend "reduced_" to the keys
     if reduced.number_of_edges() > 0:
         reduced.graph.update(
             {
                 "reduced_" + key: value
-                for key, value in basic_graph_stats(
-                    reduced, area=reduced.graph["reduced_area"]
-                ).items()
+                for key, value in basic_graph_stats(reduced, area=reduced_area).items()
             }
         )
     logger.debug("Reduced graph has %s nodes", reduced.number_of_nodes())
