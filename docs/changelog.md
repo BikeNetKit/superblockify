@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.4](https://github.com/BikeNetKit/superblockify/compare/v1.0.3...v1.0.4) (2026-12-02)
+
+
+### Bug Fixes
+
+* reduce graphs without population attributes ([#146](https://github.com/BikeNetKit/superblockify/issues/146)) ([a1f8a18](https://github.com/BikeNetKit/superblockify/commit/a1f8a18198f090079dad3940a3bd597471ab191b))
+
+
+### Documentation
+
+* cite Zenodo concept DOI and current version in CITATION.cff ([144faea](https://github.com/BikeNetKit/superblockify/commit/144faeaba8f0b7c6f1d4c966a6b12143c6a3bd85))
+
 ## [1.0.3](https://github.com/BikeNetKit/superblockify/compare/v1.0.2...v1.0.3) (2026-11-24)
 
 
